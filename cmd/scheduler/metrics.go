@@ -107,7 +107,7 @@ func (cc ClusterManagerCollector) Collect(ch chan<- prometheus.Metric) {
 	nodeGPUMemoryPercentage := prometheus.NewDesc(
 		"hami_node_gpu_memory_allocated_ratio",
 		"GPU Memory Allocated Percentage on a certain GPU",
-		[]string{"node", "device_uuid", "device_index"}, nil,
+		[]string{"node", "device_uuid", "device_index", "device_type"}, nil,
 	)
 	nodeGPUMigInstance := prometheus.NewDesc(
 		"hami_node_gpu_mig_instance_info",
@@ -163,7 +163,7 @@ func (cc ClusterManagerCollector) Collect(ch chan<- prometheus.Metric) {
 		legacyMemoryPercentage = prometheus.NewDesc(
 			"nodeGPUMemoryPercentage",
 			"GPU Memory Allocated Percentage on a certain GPU",
-			[]string{"nodeid", "deviceuuid", "deviceidx"}, nil,
+			[]string{"nodeid", "deviceuuid", "deviceidx", "devicetype"}, nil,
 		)
 		legacyMigInstance = prometheus.NewDesc(
 			"nodeGPUMigInstance",
@@ -253,12 +253,12 @@ func (cc ClusterManagerCollector) Collect(ch chan<- prometheus.Metric) {
 			)
 
 			if devs.Device.Totalmem > 0 {
-				ch <- prometheus.MustNewConstMetric(
-					nodeGPUMemoryPercentage,
-					prometheus.GaugeValue,
-					float64(devs.Device.Usedmem)/float64(devs.Device.Totalmem),
-					nodeID, devs.Device.ID, fmt.Sprint(devs.Device.Index),
-				)
+			ch <- prometheus.MustNewConstMetric(
+				nodeGPUMemoryPercentage,
+				prometheus.GaugeValue,
+				float64(devs.Device.Usedmem)/float64(devs.Device.Totalmem),
+				nodeID, devs.Device.ID, fmt.Sprint(devs.Device.Index), devs.Device.Type,
+			)
 			}
 
 			if legacy {
@@ -299,12 +299,12 @@ func (cc ClusterManagerCollector) Collect(ch chan<- prometheus.Metric) {
 					nodeID, devs.Device.ID, fmt.Sprint(devs.Device.Index), fmt.Sprint(devs.Device.Totalcore), fmt.Sprint(devs.Device.Totalmem), devs.Device.Type,
 				)
 				if devs.Device.Totalmem > 0 {
-					ch <- prometheus.MustNewConstMetric(
-						legacyMemoryPercentage,
-						prometheus.GaugeValue,
-						float64(devs.Device.Usedmem)/float64(devs.Device.Totalmem),
-						nodeID, devs.Device.ID, fmt.Sprint(devs.Device.Index),
-					)
+				ch <- prometheus.MustNewConstMetric(
+					legacyMemoryPercentage,
+					prometheus.GaugeValue,
+					float64(devs.Device.Usedmem)/float64(devs.Device.Totalmem),
+					nodeID, devs.Device.ID, fmt.Sprint(devs.Device.Index), devs.Device.Type,
+				)
 				}
 			}
 		}
